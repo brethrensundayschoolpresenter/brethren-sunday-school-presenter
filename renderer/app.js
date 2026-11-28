@@ -424,6 +424,9 @@ function grid(items, wide) {
 
 // any script's digits -> 0-9, and drop invisible direction marks the Arabic keyboard can add
 const latinDigits = s => String(s).replace(/\p{Cf}/gu, '').replace(/\p{Nd}/gu, d => String(d.codePointAt(0) & 0xF));
+// typed on the English keyboard by mistake («hgvf» = «الرب»): each key → its Arabic letter (Arabic PC keyboard)
+const KB_AR = { q: 'ض', w: 'ص', e: 'ث', r: 'ق', t: 'ف', y: 'غ', u: 'ع', i: 'ه', o: 'خ', p: 'ح', '[': 'ج', ']': 'د', a: 'ش', s: 'س', d: 'ي', f: 'ب', g: 'ل', h: 'ا', j: 'ت', k: 'ن', l: 'م', ';': 'ك', "'": 'ط', z: 'ئ', x: 'ء', c: 'ؤ', v: 'ر', b: 'لا', n: 'ى', m: 'ة', ',': 'و', '.': 'ز', '/': 'ظ', '`': 'ذ', H: 'أ', B: 'لآ', Y: 'إ', N: 'آ', T: 'لإ', G: 'لأ' };
+const kbArabic = q => /[a-z]/i.test(q) && !/[\u0600-\u06FF]/.test(q) ? q.replace(/[a-zA-Z\[\];',.\/`]/g, ch => KB_AR[ch] || KB_AR[ch.toLowerCase()] || ch) : '';
 function search() {
   const q = latinDigits($('q').value.trim()); $('results').innerHTML = ''; $('results').scrollTop = 0;
   if (st.tab === 'today') { crumb([]); showToday(); return; }
@@ -434,16 +437,18 @@ function search() {
     crumb([]);
     if (!q) { alphaList(HV.map(h => h.num)); return; }
     // names first, then any piece of the words, then the looser word-by-word match
-    const seen = new Set(), tit = KE.searchTitles(q, 15), frag = KE.searchFragments(q, 60), res = KE.searchHymnText(q, 60);
-    if (!tit.length && !frag.length && !res.length) { empty('مالقيتش ترنيمة فيها الكلام ده<br>جرّب كلمة تانية'); return; }
-    const snip = (num, i) => { const s = H[num - 1].slides[i]; return s ? hiLine(s.lines, q) : ''; };
-    tit.filter(r => r.score >= 1).forEach(r => { seen.add(r.num); item('', hName(r.num), '', () => loadHymn(r.num)); });
-    frag.forEach(r => { if (seen.has(r.num)) return; seen.add(r.num); itemH(hName(r.num), snip(r.num, r.i), () => loadHymn(r.num, 0, r.i)); });
-    tit.filter(r => r.score < 1).forEach(r => { if (seen.has(r.num)) return; seen.add(r.num); item('', hName(r.num), '', () => loadHymn(r.num)); });
-    res.forEach(r => {
-      if (seen.has(r.num) || seen.size >= 60) return; seen.add(r.num);
-      itemH(hName(r.num), snip(r.num, r.i), () => loadHymn(r.num, 0, r.i));
-    });
+    const seen = new Set(), qa = kbArabic(q);   // also the Arabic of it, when it was typed on the English keyboard
+    const show = qq => {
+      const tit = KE.searchTitles(qq, 15), frag = KE.searchFragments(qq, 60), res = KE.searchHymnText(qq, 60);
+      const snip = (num, i) => { const s = H[num - 1].slides[i]; return s ? hiLine(s.lines, qq) : ''; };
+      tit.filter(r => r.score >= 1).forEach(r => { if (seen.has(r.num)) return; seen.add(r.num); item('', hName(r.num), '', () => loadHymn(r.num)); });
+      frag.forEach(r => { if (seen.has(r.num)) return; seen.add(r.num); itemH(hName(r.num), snip(r.num, r.i), () => loadHymn(r.num, 0, r.i)); });
+      tit.filter(r => r.score < 1).forEach(r => { if (seen.has(r.num)) return; seen.add(r.num); item('', hName(r.num), '', () => loadHymn(r.num)); });
+      res.forEach(r => { if (seen.has(r.num) || seen.size >= 60) return; seen.add(r.num); itemH(hName(r.num), snip(r.num, r.i), () => loadHymn(r.num, 0, r.i)); });
+    };
+    if (qa) { show(qa); if (seen.size) { const n = document.createElement('div'); n.className = 'kbnote'; n.textContent = 'الكيبورد كان إنجليزي — دورت على «' + qa + '»'; $('results').prepend(n); } }
+    show(q);
+    if (!seen.size) { empty('مالقيتش ترنيمة فيها الكلام ده<br>جرّب كلمة تانية'); return; }
   } else {
     if (!q) { browseBooks(); return; }
     crumb([{ t: 'كل الأسفار', fn: () => { $('q').value = ''; browseBooks(); } }, { t: 'نتايج البحث' }]);
@@ -451,7 +456,8 @@ function search() {
     if (ab) { sec('الشاهد'); item('', ref(ab.b, ab.c, ab.v), plain(B[ab.b].chapters[ab.c][ab.v]).slice(0, 90) + ' — دوس Enter تعرضها', () => openRef(ab)); }
     const p = ab ? null : KE.parse(q, H, B);
     if (p && p.type === 'verse') { sec('الشاهد'); item('', ref(p.b, p.c, p.v), plain(B[p.b].chapters[p.c][p.v]).slice(0, 90), () => loadChapter(p.b, p.c, p.v)); }
-    const res = KE.searchBible(q, 40);
+    const qa = kbArabic(q); let res = KE.searchBible(q, 40);
+    if (!res.length && qa) { res = KE.searchBible(qa, 40); if (res.length) { const n = document.createElement('div'); n.className = 'kbnote'; n.textContent = 'الكيبورد كان إنجليزي — دورت على «' + qa + '»'; $('results').appendChild(n); } }
     if (res.length) sec('آيات فيها الكلام ده');
     res.forEach(r => item('', ref(r.b, r.c, r.v), plain(B[r.b].chapters[r.c][r.v]).slice(0, 110), () => loadChapter(r.b, r.c, r.v)));
     if (!res.length && !ab && !(p && p.type === 'verse')) empty('مالقيتش حاجة<br>جرّب كلمة تانية أو اكتب الشاهد زي: يوحنا 3 16');
