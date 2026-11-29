@@ -18,5 +18,8 @@ h = open(src + '/index.html', encoding='utf8').read()
 h = h.replace('<title>Brethren Sunday School Presenter</title>', '<title>BSSP beta</title>\n<meta name="robots" content="noindex">', 1)
 h = h.replace('<meta name="apple-mobile-web-app-title" content="Brethren Sunday School Presenter">', '<meta name="apple-mobile-web-app-title" content="BSSP beta">', 1)
 for f in ('topics', 'stories', 'keys'): h = h.replace(f'<script src="data/{f}.js"></script>', f'<script src="../app/data/{f}.js"></script>', 1)
+import os
+if os.path.exists('app-beta/kurasa.css'):   # a look being tried in the beta only
+    h = h.replace('</head>', '<link rel="stylesheet" href="kurasa.css?v=' + str(int(os.path.getmtime('app-beta/kurasa.css'))) + '">\n</head>', 1)
 open('app-beta/index.html', 'w', encoding='utf8').write(h)
 print('beta made from', src)
