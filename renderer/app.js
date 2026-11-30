@@ -720,7 +720,7 @@ function showPlanTab() {
   const top = document.createElement('div'); top.className = 'plan-top';
   top.innerHTML = '<button class="btn pt-imp"><b>فرصة اتبعتتلك؟ افتحها هنا</b><small>لو حد بعتلك فرصة على الواتساب (رسالة أو ملف)</small></button><button class="btn pt-new"><b>+ فرصة جديدة</b><small>حضّر ترانيم وآيات بالترتيب هنا على الكمبيوتر</small></button>';   // most فرص are made on the phone, so «افتحها هنا» comes first
   $('results').appendChild(top);
-  top.querySelector('.pt-new').onclick = e => { e.stopPropagation(); planMenu(top.querySelector('.pt-new')); };
+  top.querySelector('.pt-new').onclick = e => { e.stopPropagation(); planNewBox(); };
   top.querySelector('.pt-imp').onclick = importBox;
   if (PLANS.length) {   // all the فرص on this computer: the one open now first, then the next one
     const t = todayId(), cur = st.planLast && PLANS.find(f => f.id === st.planLast);
@@ -734,6 +734,28 @@ function showPlanTab() {
     return;
   }
   empty('<b>📱</b>على الموبايل: افتح الفرصة في «فرصي» ودوس «هتعرضها على الكمبيوتر؟»، وابعتها لنفسك واتساب.<br>وعلى الكمبيوتر دوس «افتحها هنا» فوق (أو اسحب الملف هنا)، تلاقي الترانيم والشواهد بالترتيب وملاحظاتك.<br><br><b>📝</b>أو حضّرها هنا على الكمبيوتر: دوس «+ فرصة جديدة»، وبعدين افتح أي ترنيمة أو آية ودوس «+ للفرصة» فوق.');
+}
+// «+ فرصة جديدة» in «فرصي»: just a new empty فرصة (name, place, date) that opens at once — nothing is added to it
+function planNewBox() {
+  let o = $('newBox'); if (o) o.remove();
+  o = document.createElement('div'); o.id = 'newBox'; o.className = 'news open';
+  o.innerHTML = `<div class="card imp"><h3><span class="hl">فرصة جديدة</span></h3>
+    <div class="nf-f"><label>اسمها</label><input id="nfName" placeholder="مثلًا: فرصة الجمعة" maxlength="40"></div>
+    <div class="nf-f"><label>المكان <small>(لو حابب)</small></label><input id="nfPlace" placeholder="مثلًا: اجتماع ابتدائي" maxlength="60"></div>
+    <div class="nf-f"><label>التاريخ</label><input id="nfDate" type="date" value="${todayId()}"></div>
+    <div class="row"><button id="nfGo">اعملها</button><button id="nfX" class="sec" style="margin-inline-start:auto">قفل</button></div></div>`;
+  document.body.appendChild(o);
+  const close = () => o.remove();
+  const make = () => {
+    const d = $('nfDate').value || todayId(), n = $('nfName').value.trim(), pl = $('nfPlace').value.trim();
+    const f = { id: planId(), title: n || 'فرصة ' + planDate(d), date: d, items: [], here: true }; if (pl) f.place = pl;
+    PLANS.unshift(f); PLAN = f; st.planOpen = true; st.planLast = f.id; st.planSel = null;
+    close(); savePlan(); if (st.tab !== 'plan') setTab('plan'); else search(); refreshAddBtn(); toast('اتعملت «' + planName(f) + '» — افتح أي ترنيمة أو آية ودوس «+ للفرصة»');
+  };
+  o.onclick = e => { if (e.target === o) close(); };
+  o.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') make(); };
+  $('nfX').onclick = close; $('nfGo').onclick = make;
+  setTimeout(() => $('nfName').focus(), 50);
 }
 // «حد بعتلك فرصة؟ افتحها هنا»: like the mobile — paste the WhatsApp message, or choose / drag the file → a NEW فرصة here
 const firstLine = n => { const t = KE.norm(H[n - 1].title); for (const sl of H[n - 1].slides) for (const l of sl.lines) if (KE.norm(l) && KE.norm(l) !== t) return l.trim(); return ''; };
@@ -992,7 +1014,7 @@ if (APP && window.bp.on) window.bp.on('content', c => {
 });
 // "what's new" after an update: shown once per new version, never on a first install
 const WHATSNEW = {
-  '1.0.22': ['البحث بقى أشطر: لو غلطت في حرف وانت بتكتب اسم الترنيمة، هيلاقيها برضه.', '«فرصي» بقت بتفتح على كل فرصك، وفوقها «+ فرصة جديدة» و«افتحها هنا».', 'لو حد بعتلك فرصة على الواتساب، افتح «فرصي» ودوس «افتحها هنا».', 'آخر شريحة في كل ترنيمة مكتوب عليها «Finish» صغيرة.'],
+  '1.0.22': ['البحث بقى أشطر: لو غلطت في حرف وانت بتكتب اسم الترنيمة، هيلاقيها برضه.', '«فرصي» بقت بتفتح على كل فرصك، وفوقها «افتحها هنا» و«+ فرصة جديدة».', 'لو حد بعتلك فرصة على الواتساب، افتح «فرصي» ودوس «افتحها هنا».', 'آخر شريحة في كل ترنيمة مكتوب عليها «Finish» صغيرة.'],
   '1.0.21': ['«فرصي»: تقدر تحضّر أكتر من فرصة هنا على الكمبيوتر. افتح أي ترنيمة أو آية ودوس «+ للفرصة»، واختار الفرصة أو اعمل واحدة جديدة باسمها وتاريخها، ورتّبها بسحب ≡.', 'في «النهارده» و«السجل» و«فرصي» و«المواضيع»: الأسهم ↑↓ بتمشي في القايمة و<bdi dir="ltr">Enter</bdi> بيفتح ويعرض، و← → بتقلّب الشرايح زي الأول.', 'الحروف في قايمة الترانيم بقت مترتبة أبجديًا (ا ب ت ث…).', '«الشكل والخط»: ٣ خطوط جديدة، وتقدر تضيف خط من جهازك.', 'رقم نسخة البرنامج بقى مكتوب فوق تحت اسم البرنامج.'],
   '1.0.17': ['الترانيم الجديدة بتشتغل لوحدها أول ما توصل، لو مفيش حاجة معروضة على الشاشة.', 'رسالة «اتعرضت هنا بس» (لما مفيش بروجكتور) بقت بتظهر مرة واحدة بس، وعلى الماك بتقولك الخطوات الصح.'],
   '1.0.14': ['«فرصي» بقت تبويب لوحدها جنب «النهارده»: افتح فيها الفرصة اللي حضّرتها على الموبايل في «فرصي».', '«ابعت اقتراح» بيفتح واتساب: ابعت أي غلطة، أو لو عايز تضيف ترنيمة ابعتها لنا مكتوبة تكست أو باوربوينت.'],
