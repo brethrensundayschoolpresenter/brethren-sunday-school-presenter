@@ -436,6 +436,10 @@ function search() {
   if (st.tab === 'hymns') {
     crumb([]);
     if (!q) { alphaList(HV.map(h => h.num)); return; }
+    { // one or two letters: the hymns whose name starts with them (same order as the full list), not «مالقيتش»
+      const qn = KE.norm(q);
+      if (qn && qn.replace(/ /g, '').length <= 2 && /^[\u0621-\u064A ]+$/.test(qn)) { const nums = HV.filter(h => KE.norm(h.title).startsWith(qn)).map(h => h.num); if (nums.length) { alphaList(nums); return; } }
+    }
     // names first, then any piece of the words, then the looser word-by-word match
     const seen = new Set(), qa = kbArabic(q);   // also the Arabic of it, when it was typed on the English keyboard
     const show = qq => {
