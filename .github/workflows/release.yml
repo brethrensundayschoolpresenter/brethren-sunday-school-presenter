@@ -76,7 +76,7 @@ jobs:
           node -e "process.exit(require('./smoke-mac.json').ok === true ? 0 : 1)"
           mkdir -p out && cp dist/*.dmg out/
       # smaller Mac copies (about half the size): Apple Silicon only + Intel only. The universal one above stays for anyone we can't detect.
-      - run: npx electron-builder --mac dmg --arm64 --x64 --publish never -c.dmg.artifactName='Brethren-Sunday-School-Presenter-Mac-${arch}-${version}.${ext}'
+      - run: npx electron-builder --mac dmg --arm64 --x64 --publish never -c.dmg.artifactName='Brethren-Sunday-School-Presenter-Mac-${arch}-${version}.${ext}' -c.afterPack=build/adhoc-sign.js
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Test the Apple Silicon copy and the Intel copy
@@ -85,6 +85,8 @@ jobs:
           V=$(node -p "require('./package.json').version")
           softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 || true
           t() { APP="$(ls -d "$1"/*.app | head -1)"; echo "$APP"; rm -f smoke-$2.json
+            codesign --verify --deep --strict --verbose=2 "$APP" || { echo "NOT SIGNED: $APP"; exit 1; }   # unsigned = «damaged» on Apple Silicon
+            codesign -dv "$APP" 2>&1 | grep -q 'Signature=adhoc' || { echo "NO ad-hoc signature: $APP"; exit 1; }
             SS_SMOKE="$PWD/smoke-$2.json" $3 "$APP/Contents/MacOS/Brethren Sunday School Presenter" &
             P=$!; for i in $(seq 1 150); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true
             cat smoke-$2.json; node -e "process.exit(require('./smoke-$2.json').ok === true ? 0 : 1)"; }
