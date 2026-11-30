@@ -628,7 +628,8 @@ function planMenu(anchor) {
   const make = () => {
     const d = $('pmDate').value || todayId(), n = $('pmName').value.trim();
     PLAN = { id: planId(), title: n || 'فرصة ' + planDate(d), date: d, items: [], here: true }; PLANS.unshift(PLAN); st.planSel = null;
-    planMenuClose(); planAdd();
+    if (st.tab === 'plan') { st.planOpen = true; st.planLast = PLAN.id; }   // made from «فرصي»: open it
+    planMenuClose(); planAdd(); if (st.tab === 'plan') { savePlan(); search(); refreshAddBtn(); }
   };
   $('pmMake').onclick = make; $('pmName').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') make(); if (e.key === 'Escape') planMenuClose(); };
   if (!list.length) $('pmName').focus();
@@ -676,7 +677,7 @@ function planUse(f) {   // a فرصة from the phone: the same one again (same n
   const old = PLANS.find(x => x.from === 'phone' && x.title === f.title && x.date === f.date);
   f = Object.assign({}, f, { id: old ? old.id : planId(), from: 'phone' });
   if (old) PLANS[PLANS.indexOf(old)] = f; else PLANS.unshift(f);
-  PLAN = f; st.planList = false; st.planSel = null; savePlan(); setTab('plan'); search(); refreshAddBtn(); toast('الفرصة جاهزة: ' + planName(f));
+  PLAN = f; st.planOpen = true; st.planLast = f.id; st.planSel = null; savePlan(); setTab('plan'); search(); refreshAddBtn(); toast('الفرصة جاهزة: ' + planName(f));
 }
 function planOpen(it, i) {
   st.planSel = i;
@@ -690,8 +691,8 @@ function showPlan() {
   const f = PLAN, box = document.createElement('div'); box.className = 'plan';
   box.innerHTML = `<div class="plan-h"><span class="hl">الفرصة اللي اتحضّرت</span> <b>${esc(planName(f))}</b><small>${esc(planDate(f.date))}${f.place ? ' · ' + esc(f.place) : ''}</small><button class="btn plan-all" title="كل الفرص اللي على الكمبيوتر">كل فرصي${PLANS.length > 1 ? ' (' + arD(PLANS.length) + ')' : ''}</button><button class="btn plan-x" title="امسح الفرصة دي من الكمبيوتر">شيلها</button></div>`;
   $('results').appendChild(box);
-  box.querySelector('.plan-all').onclick = () => { st.planList = true; st.planSel = null; search(); };
-  box.querySelector('.plan-x').onclick = () => { if (!confirm('تمسح «' + planName(f) + '» من الكمبيوتر؟')) return; PLANS = PLANS.filter(x => x !== f); PLAN = null; st.planSel = null; savePlan(); search(); refreshAddBtn(); toast('الفرصة اتمسحت'); };
+  box.querySelector('.plan-all').onclick = () => { st.planOpen = false; st.planSel = null; search(); };
+  box.querySelector('.plan-x').onclick = () => { if (!confirm('تمسح «' + planName(f) + '» من الكمبيوتر؟')) return; PLANS = PLANS.filter(x => x !== f); PLAN = null; st.planOpen = false; st.planLast = null; st.planSel = null; savePlan(); search(); refreshAddBtn(); toast('الفرصة اتمسحت'); };
   if (!f.items.length) empty('<b>📝</b>الفرصة فاضية — افتح أي ترنيمة أو آية ودوس «+ للفرصة» فوق.');
   f.items.forEach((it, i) => {
     let t, s;
@@ -714,19 +715,132 @@ document.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTra
 document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /\.json$/i.test(f.name)) { e.preventDefault(); planFromFile(f); } });
 // «فرصي» tab: the فرصة from the phone, or how to open one
 function showPlanTab() {
-  if (PLAN && !st.planList) { showPlan(); return; }
-  st.planList = false;
-  if (PLANS.length) {   // all the فرص on this computer, the next one first
-    const t = todayId(), list = PLANS.slice().sort((a, b) => (a.date >= t) !== (b.date >= t) ? (a.date >= t ? -1 : 1) : a.date >= t ? (a.date > b.date ? 1 : -1) : (a.date < b.date ? 1 : -1));
+  if (PLAN && st.planOpen) { showPlan(); return; }   // a فرصة opened since the app started; after a restart «فرصي» always opens on the list
+  // fixed on top (the list scrolls under them): a new فرصة, or one someone sent
+  const top = document.createElement('div'); top.className = 'plan-top';
+  top.innerHTML = '<button class="btn pt-new">+ فرصة جديدة</button><button class="btn pt-imp">فرصة اتبعتتلك؟ افتحها هنا</button>';
+  $('results').appendChild(top);
+  top.querySelector('.pt-new').onclick = e => { e.stopPropagation(); planMenu(top.querySelector('.pt-new')); };
+  top.querySelector('.pt-imp').onclick = importBox;
+  if (PLANS.length) {   // all the فرص on this computer: the one open now first, then the next one
+    const t = todayId(), cur = st.planLast && PLANS.find(f => f.id === st.planLast);
+    const list = PLANS.filter(f => f !== cur).sort((a, b) => (a.date >= t) !== (b.date >= t) ? (a.date >= t ? -1 : 1) : a.date >= t ? (a.date > b.date ? 1 : -1) : (a.date < b.date ? 1 : -1));
+    if (cur) list.unshift(cur);
     const h = document.createElement('div'); h.className = 'meethead'; h.innerHTML = '<b>فرصي على الكمبيوتر</b>'; $('results').appendChild(h);
-    list.forEach(f => item('', planName(f), planDate(f.date) + (f.place ? ' · ' + f.place : '') + ' · ' + arD(f.items.length) + (f.items.length === 1 ? ' حاجة' : ' حاجات') + (f.from === 'phone' ? ' · من الموبايل' : '') + (f === PLAN ? ' · «+ للفرصة» بيضيف فيها' : ''), () => { PLAN = f; st.planList = false; st.planSel = null; savePlan(); search(); refreshAddBtn(); }));
+    list.forEach(f => {
+      const d = item('', planName(f), planDate(f.date) + (f.place ? ' · ' + f.place : '') + ' · ' + arD(f.items.length) + (f.items.length === 1 ? ' حاجة' : ' حاجات') + (f.from === 'phone' ? ' · من الموبايل' : '') + (f === PLAN ? ' · «+ للفرصة» بيضيف فيها' : ''), () => { PLAN = f; st.planOpen = true; st.planLast = f.id; st.planSel = null; savePlan(); search(); refreshAddBtn(); });
+      if (f === cur) { d.classList.add('plan-cur'); const tg = document.createElement('span'); tg.className = 'plan-tag'; tg.textContent = 'مفتوحة دلوقتي'; d.appendChild(tg); }
+    });
+    return;
   }
-  const nw = document.createElement('button'); nw.className = 'plan-open'; nw.style.marginTop = '10px';
-  nw.innerHTML = '<b>+ فرصة جديدة</b> اعملها هنا، وبعدين افتح أي ترنيمة أو آية ودوس «+ للفرصة»';
-  nw.onclick = e => { e.stopPropagation(); planMenu(nw); }; $('results').appendChild(nw);
-  if (PLANS.length) { const o = document.createElement('button'); o.className = 'plan-open'; o.style.marginTop = '10px'; o.innerHTML = '<b>فرصة من الموبايل؟</b> افتح الملف اللي بعته لنفسك من «فرصي» (أو اسحبه هنا)'; o.onclick = planPick; $('results').appendChild(o); return; }
-  const o = document.createElement('button'); o.className = 'plan-open'; o.innerHTML = '<b>عندك فرصة محضّرها على الموبايل؟</b> افتح الملف اللي بعته لنفسك من «فرصي» (أو اسحبه هنا)'; o.onclick = planPick; $('results').appendChild(o);
-  empty('<b>📱</b>على الموبايل: افتح الفرصة في «فرصي» ودوس «هتعرضها على الكمبيوتر؟»، وابعتها لنفسك واتساب.<br>وعلى الكمبيوتر افتح الملف من هنا، تلاقي الترانيم والشواهد بالترتيب وملاحظاتك.<br><br><b>📝</b>أو حضّرها هنا على الكمبيوتر: افتح أي ترنيمة أو آية ودوس «+ للفرصة» فوق، وهتتجمّع هنا بالترتيب.');
+  empty('<b>📱</b>على الموبايل: افتح الفرصة في «فرصي» ودوس «هتعرضها على الكمبيوتر؟»، وابعتها لنفسك واتساب.<br>وعلى الكمبيوتر دوس «افتحها هنا» فوق (أو اسحب الملف هنا)، تلاقي الترانيم والشواهد بالترتيب وملاحظاتك.<br><br><b>📝</b>أو حضّرها هنا على الكمبيوتر: دوس «+ فرصة جديدة»، وبعدين افتح أي ترنيمة أو آية ودوس «+ للفرصة» فوق.');
+}
+// «حد بعتلك فرصة؟ افتحها هنا»: like the mobile — paste the WhatsApp message, or choose / drag the file → a NEW فرصة here
+const firstLine = n => { const t = KE.norm(H[n - 1].title); for (const sl of H[n - 1].slides) for (const l of sl.lines) if (KE.norm(l) && KE.norm(l) !== t) return l.trim(); return ''; };
+function parseRefRange(q) {
+  const s = latinDigits(q).replace(/[\u064B-\u0652]/g, '').trim();
+  const m = s.match(/^(.*?\D)\s*(\d+)\s*[\s.:،,]\s*(\d+)\s*[-–]\s*(\d+)\s*$/);
+  const p = m ? abbrevRef(m[1] + ' ' + m[2] + ' ' + m[3]) : abbrevRef(s);
+  if (!p) return null;
+  p.v2 = p.v; if (m) { const last = B[p.b].chapters[p.c].length - 1; p.v2 = Math.max(p.v, Math.min(+m[4] - 1, last)); }
+  return p;
+}
+const hymnItem = n => ({ t: 'h', n, title: H[n - 1].title, note: '' });
+function parseForsaText(txt) {
+  const RAW = String(txt).replace(/\r/g, '').split('\n').map(x => x.replace(/\p{Cf}/gu, '')), L = RAW.map(x => x.trim());
+  while (L.length && !L[0]) L.shift();
+  if (!L.length) return null;
+  const f = { title: L[0].slice(0, 60), date: todayId(), place: '', note: '', items: [] }, miss = [];
+  let i = 1;
+  const dm = L[1] && latinDigits(L[1]).match(/(\d{1,2})\s+(\S+)\s+(\d{4})/);
+  if (dm && MON_AR.indexOf(dm[2]) >= 0) { f.date = dm[3] + '-' + String(MON_AR.indexOf(dm[2]) + 1).padStart(2, '0') + '-' + String(+dm[1]).padStart(2, '0'); i = 2; }
+  if (dm && latinDigits(f.title) === 'فرصة ' + (+dm[1]) + ' ' + dm[2]) f.title = '';   // the automatic name stays automatic
+  const byName = new Map(); H.forEach((h, k) => { if (h && !h.x) { const nn = KE.norm(h.title); if (!byName.has(nn)) byName.set(nn, k + 1); } });
+  let last = null, inNote = false, notes = [], noteOn = false;
+  for (; i < L.length; i++) {
+    const l = L[i]; if (inNote) { notes.push(RAW[i].replace(/\s+$/, '')); continue; }
+    if (noteOn && last && /^\s{2,}/.test(RAW[i]) && !/^ملاحظة\s*:/.test(l)) { last.note += '\n' + l; continue; }   // the next line of a note (indented)
+    if (!l) { noteOn = false; continue; }
+    if (/^المكان\s*:/.test(l)) { f.place = l.replace(/^المكان\s*:\s*/, '').slice(0, 60); continue; }
+    if (/^ملاحظات\s*:?$/.test(l)) { inNote = true; continue; }
+    if (/^ملاحظة\s*:/.test(l)) { if (last) { last.note = l.replace(/^ملاحظة\s*:\s*/, ''); noteOn = true; } continue; }
+    const m = latinDigits(l).match(/^(\d+)\s*[.\-)]\s*(.+)$/);
+    noteOn = false;
+    if (!m) continue;   // the words of a verse (they come from the Bible here, not from the message)
+    const rest = l.replace(/^[^.\-)]*[.\-)]\s*/, '');
+    if (/^ترنيمة\s*:/.test(rest)) {
+      let name = rest.replace(/^ترنيمة\s*:\s*/, '').replace(/\s*·\s*Key\s*:.*$/i, '').trim(), fl = '';
+      const q = name.match(/^(.*?)\s+—\s+«(.*)»$/); if (q) { name = q[1].trim(); fl = KE.norm(q[2]); }
+      let n = byName.get(KE.norm(name));
+      if (n && fl) { const k = KE.norm(name), hit = H.findIndex((h, j) => h && !h.x && KE.norm(h.title) === k && KE.norm(firstLine(j + 1)) === fl); if (hit >= 0) n = hit + 1; }
+      if (n) { last = hymnItem(n); f.items.push(last); } else { miss.push(name); last = null; }
+    } else {
+      const p = parseRefRange(rest);
+      if (p) { last = { t: 'b', b: p.b, c: p.c, v: p.v, v2: p.v2, note: '' }; f.items.push(last); } else { miss.push(rest); last = null; }
+    }
+  }
+  f.note = notes.join('\n').trim();
+  return { f, miss };
+}
+function parseForsaJSON(txt) {
+  let d; try { d = JSON.parse(txt); } catch (e) { return null; }
+  const list = d && d.app === 'ssw-forsa' && Array.isArray(d.forsas) ? d.forsas : null; if (!list) return null;
+  const exact = new Map(), byName = new Map();
+  H.forEach((h, k) => { if (h && !h.x) { if (!exact.has(h.title)) exact.set(h.title, k + 1); const nn = KE.norm(h.title); if (!byName.has(nn)) byName.set(nn, k + 1); } });
+  return list.filter(f => f && Array.isArray(f.items)).map(src => {
+    const f = { title: String(src.title || '').slice(0, 60), date: /^\d{4}-\d\d-\d\d$/.test(src.date) ? src.date : todayId(), place: String(src.place || ''), note: String(src.note || ''), items: [] }, miss = [];
+    src.items.forEach(it => {
+      if (it.t === 'h') {   // same number + same name = surely that hymn; else by the name
+        const same = H[it.n - 1] && !H[it.n - 1].x && (!it.title || H[it.n - 1].title === it.title);
+        const n = same ? it.n : (it.title && (exact.get(it.title) || byName.get(KE.norm(it.title)))) || 0;
+        if (n) f.items.push(Object.assign(hymnItem(n), { note: String(it.note || '') })); else miss.push(it.title || '؟');
+      } else if (B[it.b] && B[it.b].chapters[it.c] && B[it.b].chapters[it.c][it.v] != null) f.items.push({ t: 'b', b: it.b, c: it.c, v: it.v, v2: Math.max(it.v, Math.min(+it.v2 || it.v, B[it.b].chapters[it.c].length - 1)), note: String(it.note || '') });
+      else miss.push('شاهد');
+    });
+    return { f, miss };
+  });
+}
+function importBox() {
+  let o = $('impBox'); if (o) o.remove();
+  o = document.createElement('div'); o.id = 'impBox'; o.className = 'news open';
+  o.innerHTML = `<div class="card imp"><h3><span class="hl">افتح فرصة اتبعتتلك</span></h3>
+    <div class="imhow"><div><b>١.</b> لو اتبعتلك <b>رسالة</b> فيها الترانيم: انسخ الرسالة كلها، والزقها في الخانة دي، ودوس «افتحها».</div><div><b>٢.</b> لو اتبعتلك <b>ملف</b>: دوس «اختار الملف» تحت (أو اسحب الملف على البرنامج).</div></div>
+    <textarea id="imT" class="imt" placeholder="الزق رسالة الفرصة هنا" dir="rtl"></textarea>
+    <div class="row"><button id="imGo">افتحها</button><button id="imP" class="sec">الصق</button><button id="imF" class="sec">اختار الملف</button><button id="imX" class="sec" style="margin-inline-start:auto">قفل</button></div>
+    <div id="imR"></div></div>`;
+  document.body.appendChild(o);
+  const close = () => o.remove();
+  o.onclick = e => { if (e.target === o) close(); };
+  o.onkeydown = e => { if (e.key === 'Escape') close(); };
+  $('imX').onclick = close;
+  $('imP').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $('imT').value = t; importPreview(t); } else toast('مفيش حاجة منسوخة'); } catch (e) { $('imT').focus(); toast('دوس جوه الخانة واعمل لصق (⌘V / Ctrl+V)'); } };
+  $('imF').onclick = () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,text/plain';
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return; let t = ''; try { t = await f.text(); } catch (e) {} importPreview(t); };
+    inp.click();
+  };
+  $('imGo').onclick = () => { const t = $('imT').value.trim(); if (!t) { toast('الزق رسالة الفرصة الأول'); $('imT').focus(); return; } importPreview(t); };
+  setTimeout(() => $('imT').focus(), 50);
+}
+function importPreview(txt) {
+  txt = String(txt || '').trim();
+  const rs = txt.startsWith('{') ? parseForsaJSON(txt) : (r => r ? [r] : null)(parseForsaText(txt));
+  if (!$('imR')) importBox();
+  if (!rs || !rs.length || rs.every(r => !r.f.items.length && !r.miss.length)) { $('imR').innerHTML = '<div class="imr bad">دي مش فرصة. الزق الرسالة اللي اتبعتتلك من البرنامج زي ما هي، أو اختار الملف.</div>'; return; }
+  const ok = rs.filter(r => r.f.items.length);
+  const cnt = f => { const h = f.items.filter(x => x.t === 'h').length, v = f.items.length - h; return [h ? arD(h) + (h === 1 ? ' ترنيمة' : ' ترانيم') : '', v ? arD(v) + (v === 1 ? ' شاهد' : ' شواهد') : ''].filter(Boolean).join(' و'); };
+  $('imR').innerHTML = '<div class="imr">' + rs.map(r => `<b>${esc(planName(r.f))}</b><div>${esc(planDate(r.f.date))}${r.f.place ? ' · ' + esc(r.f.place) : ''}</div><div>لقيت: ${cnt(r.f) || '—'}</div>`
+    + (r.miss.length ? `<div class="bad">مالقيتش: ${r.miss.map(esc).join('، ')}</div>` : '')).join('<hr>')
+    + (ok.length ? `<div class="row"><button id="imOk">${ok.length > 1 ? 'ضيفهم لفرصي' : 'ضيفها لفرصي'}</button></div>` : '') + '</div>';
+  if ($('imOk')) $('imOk').onclick = () => {
+    let first = null;
+    ok.slice().reverse().forEach(r => { const nf = Object.assign({ id: planId() }, r.f, { from: 'phone' }); PLANS.unshift(nf); first = nf; });
+    $('impBox').remove();
+    PLAN = first; st.planSel = null;
+    if (ok.length === 1) { st.planOpen = true; st.planLast = first.id; } else st.planOpen = false;
+    savePlan(); if (st.tab !== 'plan') setTab('plan'); else search(); refreshAddBtn();
+    toast(ok.length === 1 ? 'الفرصة اتضافت لفرصي' : 'اتضافت ' + arD(ok.length) + (ok.length <= 10 ? ' فرص' : ' فرصة') + ' لفرصي');
+  };
 }
 function showToday() {
   const m = curMeeting(), head = document.createElement('div'); head.className = 'meethead';
@@ -776,7 +890,7 @@ const isB = e => e.code === 'KeyB' || e.key === 'b' || e.key === 'B' || e.key ==
 const LIST_TABS = ['today', 'history', 'plan', 'topics'];
 function onKey(e) {
   const tag = (e.target && e.target.tagName) || '';
-  if (tag === 'INPUT' || tag === 'SELECT') return;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (document.getElementById('tourBox') && e.key === 'Escape') return;
   if (isB(e)) { e.preventDefault(); blank(); return; }          // B (also "لا" on the Arabic keyboard)
@@ -830,7 +944,7 @@ $('q').addEventListener('keydown', e => {
   }
   if (done) { $('q').value = ''; $('q').blur(); search(); }
 });
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'plan' && st.tab === 'plan') st.planOpen = false; setTab(b.dataset.tab); });   // «فرصي» again while on it = back to all فرص
 $('openOut').onclick = openOut;
 $('blankBtn').onclick = blank;
 $('playBtn').onclick = play;
@@ -878,6 +992,7 @@ if (APP && window.bp.on) window.bp.on('content', c => {
 });
 // "what's new" after an update: shown once per new version, never on a first install
 const WHATSNEW = {
+  '1.0.22': ['البحث بقى أشطر: لو غلطت في حرف، أو دوست على الحرف اللي جنبه، أو كتبت ز بدل ذ أو س بدل ص، هيلاقي الترنيمة برضه. ولو كتبت اسم الترنيمة أو حتة كبيرة منه، هتطلع هي الأولى.', 'لو كتبت والكيبورد إنجليزي بالغلط (زي hgvf)، البرنامج بيدوّر بالعربي لوحده.', '«فرصي» بقت بتفتح على كل فرصك، و«+ فرصة جديدة» و«افتحها هنا» دايمًا فوق. ولو حد بعتلك فرصة على الواتساب (رسالة أو ملف)، دوس «افتحها هنا».', 'آخر شريحة في كل ترنيمة مكتوب عليها «Finish» صغيرة تحت، عشان تعرف إن الترنيمة خلصت.'],
   '1.0.21': ['«فرصي»: تقدر تحضّر أكتر من فرصة هنا على الكمبيوتر. افتح أي ترنيمة أو آية ودوس «+ للفرصة»، واختار الفرصة أو اعمل واحدة جديدة باسمها وتاريخها، ورتّبها بسحب ≡.', 'في «النهارده» و«السجل» و«فرصي» و«المواضيع»: الأسهم ↑↓ بتمشي في القايمة و<bdi dir="ltr">Enter</bdi> بيفتح ويعرض، و← → بتقلّب الشرايح زي الأول.', 'الحروف في قايمة الترانيم بقت مترتبة أبجديًا (ا ب ت ث…).', '«الشكل والخط»: ٣ خطوط جديدة، وتقدر تضيف خط من جهازك.', 'رقم نسخة البرنامج بقى مكتوب فوق تحت اسم البرنامج.'],
   '1.0.17': ['الترانيم الجديدة بتشتغل لوحدها أول ما توصل، لو مفيش حاجة معروضة على الشاشة.', 'رسالة «اتعرضت هنا بس» (لما مفيش بروجكتور) بقت بتظهر مرة واحدة بس، وعلى الماك بتقولك الخطوات الصح.'],
   '1.0.14': ['«فرصي» بقت تبويب لوحدها جنب «النهارده»: افتح فيها الفرصة اللي حضّرتها على الموبايل في «فرصي».', '«ابعت اقتراح» بيفتح واتساب: ابعت أي غلطة، أو لو عايز تضيف ترنيمة ابعتها لنا مكتوبة تكست أو باوربوينت.'],
