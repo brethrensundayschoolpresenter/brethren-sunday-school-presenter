@@ -718,7 +718,7 @@ function showPlanTab() {
   if (PLAN && st.planOpen) { showPlan(); return; }   // a فرصة opened since the app started; after a restart «فرصي» always opens on the list
   // fixed on top (the list scrolls under them): a new فرصة, or one someone sent
   const top = document.createElement('div'); top.className = 'plan-top';
-  top.innerHTML = '<button class="btn pt-new">+ فرصة جديدة</button><button class="btn pt-imp">فرصة اتبعتتلك؟ افتحها هنا</button>';
+  top.innerHTML = '<button class="btn pt-new"><b>+ فرصة جديدة</b><small>حضّر ترانيم وآيات بالترتيب هنا على الكمبيوتر</small></button><button class="btn pt-imp"><b>فرصة اتبعتتلك؟ افتحها هنا</b><small>لو حد بعتلك فرصة على الواتساب (رسالة أو ملف)</small></button>';
   $('results').appendChild(top);
   top.querySelector('.pt-new').onclick = e => { e.stopPropagation(); planMenu(top.querySelector('.pt-new')); };
   top.querySelector('.pt-imp').onclick = importBox;
