@@ -1,13 +1,13 @@
 {
- "dataVersion": 82,
+ "dataVersion": 83,
  "minApp": "1.0.7",
  "files": {
-  "hymns.js": "bd24660cc4a3a5c08369a125cbcdf1d2a978d9da8d6e26f4912ffc1b2f78b0e1",
-  "topics.js": "c9492d23b5ade3c0d9b2879a3781d44522da02b19b014918c11651b8ed316a14",
-  "stories.js": "4f91f4230539e363e538803f81df98e280033e426067c7aed9be2cb25c3a213d"
+  "hymns.js": "1dc59b6a4c744b9dd041e74fe3e83ad9c126f23db16bbd42b7640e668f4b0682",
+  "topics.js": "b03d7db80f37fd14df1f1332d2ec2b398daf595b4375719028500f402e8b4ccb",
+  "stories.js": "d46b9083d80d1dfd10331dc0ce1870c2d9e06815ffd7fd9eef06983796a34fcf"
  },
  "notes": [
-  "ترنيمة جديدة: «أنا دلوقتي سني»."
+  "ترنيمة جديدة: «زيك مافيش يا يسوع»."
  ],
  "history": {
   "7": [
