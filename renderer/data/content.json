@@ -1,14 +1,12 @@
 {
- "dataVersion": 84,
+ "dataVersion": 85,
  "minApp": "1.0.7",
  "files": {
-  "hymns.js": "33353b488a0a24292bcad906cdac788aa334e53277372e9d8d66109ab752070e",
+  "hymns.js": "4e2280fd5ad74b1f0ee676c32f8f18f82e12997c926498dbcf0ec99bbaa6129a",
   "topics.js": "8640b3b082718405d5770b2a388dd8be15e9be4e30cb9c18e8def5d8c0007b50",
   "stories.js": "9c85e3645d8c4b7a4b0d725f2f984fe87e68b2695a9939d98decde337521cc17"
  },
- "notes": [
-  "ترنيمة جديدة: «يسوع المن اللي بيشبِع»."
- ],
+ "notes": [],
  "history": {
   "7": [
    "ترنيمة جديدة: «ماكنتش أتخيل»."
