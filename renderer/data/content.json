@@ -1,12 +1,14 @@
 {
- "dataVersion": 85,
+ "dataVersion": 86,
  "minApp": "1.0.7",
  "files": {
-  "hymns.js": "4e2280fd5ad74b1f0ee676c32f8f18f82e12997c926498dbcf0ec99bbaa6129a",
-  "topics.js": "8640b3b082718405d5770b2a388dd8be15e9be4e30cb9c18e8def5d8c0007b50",
-  "stories.js": "9c85e3645d8c4b7a4b0d725f2f984fe87e68b2695a9939d98decde337521cc17"
+  "hymns.js": "46297052b99ace84cdf299f21cb61f5fbf08363244d8b52370b0f69d56ea882f",
+  "topics.js": "c26ec0da4feb3c4fb08f6e0b305696e3f5f78cb2ba26796c7081390154c87054",
+  "stories.js": "207f82a1220b57b0b1fcce76c88de072b7e97710684e83333ff7c9a2a10a3013"
  },
- "notes": [],
+ "notes": [
+  "ترنيمة جديدة: «كنت أتمنى ابني يكون»."
+ ],
  "history": {
   "7": [
    "ترنيمة جديدة: «ماكنتش أتخيل»."
