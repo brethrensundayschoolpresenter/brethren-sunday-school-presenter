@@ -57,3 +57,4 @@ Status «pending» = keys only (the Wednesday Mac-sync task handles those). «pe
 | 2026-12-14 16:15 | Mobile shell v176: «الله بيكلمنا» audio = Andrew link (on.soundcloud.com/nKzdrfmaBFsqege7oh, Fady Kamal upload) instead of Safwat Garas 1301. Sheet already had it (K Andrew). Mac: copy site listen.js to data/ + repos/. | synced 2026-12-14 16:17 |
 | 2026-12-14 18:30 | Mobile shell v177: keys.js 660 (+982 Cm 0, 983 C -3, 984 Am +2, 985 C +3, 986 Dm 0; «هدية السماء» Am -2 → C -1, all approved by Wassim); listen.js 588 (+«كلامنجي» on.soundcloud.com/VGlkKkk4U1HeYd5yNt, Safwat Garas 808, Wassim; sheet J6 cleaned from share text to the plain link). Mac: copy site keys.js + listen.js to data/ + repos/. | synced 2026-12-14 18:32 |
 | 2026-12-16 | keys.js published (+71 ~1 -0), site commit 3269a4d | pending |
+| 2026-12-16 11:20 | data 87: «زيك مفيش اتجسدت في ارضنا» المومنين→المؤمنين (no popup) | renderer/data/hymns.js + content.json → Mac data/ | pending |
