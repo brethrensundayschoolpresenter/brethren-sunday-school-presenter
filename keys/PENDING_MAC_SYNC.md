@@ -59,3 +59,4 @@ Status «pending» = keys only (the Wednesday Mac-sync task handles those). «pe
 | 2026-12-16 | keys.js published (+71 ~1 -0), site commit 3269a4d | synced 2026-12-16 11:25 (Mac v126) |
 | 2026-12-16 11:20 | data 87: «زيك مفيش اتجسدت في ارضنا» المومنين→المؤمنين (no popup) | renderer/data/hymns.js + content.json → Mac data/ (+ hymns.json fixed) | synced 2026-12-16 11:25 (Mac v126) |
 | 2026-12-16 11:30 | Mobile shell v178: «انت الطريق والحق والحياة» audio = Andrew link on.soundcloud.com/3Rj9CqEZfP6cz6v1My (Isaac Mokbel upload) instead of Safwat Garas 1027. | site listen.js → Mac data/ + repos/ | synced 2026-12-16 11:32 (Mac v126) |
+| 2026-12-16 19:10 | data 88 (no popup): «انتم ملح الأرض» + «بحب الرب يسوع جدا» rewritten from st-takla screenshots (his request) | renderer/data hymns.js + content.json → Mac data/ (+ hymns.json) | pending |
