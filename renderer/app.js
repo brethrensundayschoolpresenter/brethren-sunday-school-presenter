@@ -722,7 +722,7 @@ function showPlanTab() {
   if (PLAN && st.planOpen) { showPlan(); return; }   // a فرصة opened since the app started; after a restart «فرصي» always opens on the list
   // fixed on top (the list scrolls under them): a new فرصة, or one someone sent
   const top = document.createElement('div'); top.className = 'plan-top';
-  top.innerHTML = '<button class="btn pt-imp"><b>فرصة اتبعتتلك؟ افتحها هنا</b><small>لو حد بعتلك فرصة على الواتساب (رسالة أو ملف)</small></button><button class="btn pt-new"><b>+ فرصة جديدة</b><small>حضّر ترانيم وآيات بالترتيب هنا على الكمبيوتر</small></button>';   // most فرص are made on the phone, so «افتحها هنا» comes first
+  top.innerHTML = '<button class="btn pt-imp"><b>فرصة اتبعتتلك؟ افتحها هنا</b><small>رسالة واتساب، ملف، أو اكتب أسماء الترانيم بإيدك</small></button><button class="btn pt-new"><b>+ فرصة جديدة</b><small>حضّر ترانيم وآيات بالترتيب هنا على الكمبيوتر</small></button>';   // most فرص are made on the phone, so «افتحها هنا» comes first
   $('results').appendChild(top);
   top.querySelector('.pt-new').onclick = e => { e.stopPropagation(); planNewBox(); };
   top.querySelector('.pt-imp').onclick = importBox;
@@ -772,10 +772,41 @@ function parseRefRange(q) {
   return p;
 }
 const hymnItem = n => ({ t: 'h', n, title: H[n - 1].title, note: '' });
+// a hymn from any piece of its name or first line (the same smart search as the search box); best first, hidden hymns out
+function findHymnFree(q) {
+  q = String(q || '').trim(); if (KE.norm(q).replace(/ /g, '').length < 3) return [];
+  const out = [], add = n => { if (n && H[n - 1] && !H[n - 1].x && !out.includes(n) && out.length < 4) out.push(n); };
+  const tit = KE.searchTitles(q, 8), frag = KE.searchFragments(q, 8), res = KE.searchHymnText(q, 8);
+  // only sure hits pick the hymn (title >= 0.9, a line of it >= 1, its words >= 0.95); weaker ones only join the «غيّر» list
+  tit.filter(r => r.score >= 0.9).forEach(r => add(r.num)); frag.filter(r => r.score >= 1).forEach(r => add(r.num)); res.filter(r => r.score >= 0.95).forEach(r => add(r.num));
+  if (!out.length) return [];
+  tit.filter(r => r.score >= 0.6).forEach(r => add(r.num)); frag.forEach(r => add(r.num));
+  return out;
+}
+// a فرصة written by hand (numbers, dots or none): every line is a hymn or a verse — like a playlist
+function parseForsaFree(L) {
+  const f = { title: '', date: todayId(), place: '', note: '', items: [] }, miss = [], rows = [];
+  let i = 0;
+  if (L[0] && (/^(فرص[ةه]|اجتماع|مدرس[ةه]|خدم[ةه]|فصل|ترانيم)/.test(L[0]) || /:\s*$/.test(L[0]))) { f.title = L[0].replace(/:\s*$/, '').slice(0, 60); i = 1; }
+  for (; i < L.length; i++) {
+    let l = L[i]; if (!l) continue;
+    if (/^المكان\s*:/.test(l)) { f.place = l.replace(/^المكان\s*:\s*/, '').slice(0, 60); continue; }
+    const src = l;
+    l = latinDigits(l).replace(/^\s*[-•*–▪◾]+\s*/, '').replace(/^\s*\d{1,3}\s*[.\-):،/]?\s*/, '').replace(/^ترنيم[ةه]\s*[:\-]?\s*/, '').trim();
+    if (!l) continue;
+    const p = /\d/.test(l) ? parseRefRange(l) : null;
+    if (p) { f.items.push({ t: 'b', b: p.b, c: p.c, v: p.v, v2: p.v2, note: '' }); rows.push({ src, k: f.items.length - 1 }); continue; }
+    const alts = findHymnFree(l);
+    if (alts.length) { f.items.push(hymnItem(alts[0])); rows.push({ src, k: f.items.length - 1, alts }); }
+    else { miss.push(src); rows.push({ src, k: -1 }); }
+  }
+  return { f, miss, rows };
+}
 function parseForsaText(txt) {
   const RAW = String(txt).replace(/\r/g, '').split('\n').map(x => x.replace(/\p{Cf}/gu, '')), L = RAW.map(x => x.trim());
   while (L.length && !L[0]) L.shift();
   if (!L.length) return null;
+  if (!L.some(l => /^\d+\s*[.\-)]\s*ترنيمة\s*:/.test(latinDigits(l)))) return parseForsaFree(L);   // not the app's own message → written by hand
   const f = { title: L[0].slice(0, 60), date: todayId(), place: '', note: '', items: [] }, miss = [];
   let i = 1;
   const dm = L[1] && latinDigits(L[1]).match(/(\d{1,2})\s+(\S+)\s+(\d{4})/);
@@ -799,6 +830,7 @@ function parseForsaText(txt) {
       const q = name.match(/^(.*?)\s+—\s+«(.*)»$/); if (q) { name = q[1].trim(); fl = KE.norm(q[2]); }
       let n = byName.get(KE.norm(name));
       if (n && fl) { const k = KE.norm(name), hit = H.findIndex((h, j) => h && !h.x && KE.norm(h.title) === k && KE.norm(firstLine(j + 1)) === fl); if (hit >= 0) n = hit + 1; }
+      if (!n) n = findHymnFree(name)[0];   // a name written a bit differently
       if (n) { last = hymnItem(n); f.items.push(last); } else { miss.push(name); last = null; }
     } else {
       const p = parseRefRange(rest);
@@ -830,8 +862,8 @@ function importBox() {
   let o = $('impBox'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'impBox'; o.className = 'news open';
   o.innerHTML = `<div class="card imp"><h3><span class="hl">افتح فرصة اتبعتتلك</span></h3>
-    <div class="imhow"><div><b>١.</b> لو اتبعتلك <b>رسالة</b> فيها الترانيم: انسخ الرسالة كلها، والزقها في الخانة دي، ودوس «افتحها».</div><div><b>٢.</b> لو اتبعتلك <b>ملف</b>: دوس «اختار الملف» تحت (أو اسحب الملف على البرنامج).</div></div>
-    <textarea id="imT" class="imt" placeholder="الزق رسالة الفرصة هنا" dir="rtl"></textarea>
+    <div class="imhow"><div><b>١.</b> لو اتبعتلك <b>رسالة</b> فيها الترانيم: انسخ الرسالة كلها، والزقها في الخانة دي، ودوس «افتحها».</div><div><b>٢.</b> لو معاك <b>أسماء الترانيم</b> بس: اكتبهم هنا ورا بعض، كل ترنيمة في سطر (اسمها أو أي سطر منها)، والشاهد زي «يو ٣ ١٦».</div><div><b>٣.</b> لو اتبعتلك <b>ملف</b>: دوس «اختار الملف» تحت (أو اسحب الملف على البرنامج).</div></div>
+    <textarea id="imT" class="imt" placeholder="الزق رسالة الفرصة هنا، أو اكتب أسماء الترانيم ورا بعض" dir="rtl"></textarea>
     <div class="row"><button id="imGo">افتحها</button><button id="imP" class="sec">الصق</button><button id="imF" class="sec">اختار الملف</button><button id="imX" class="sec" style="margin-inline-start:auto">قفل</button></div>
     <div id="imR"></div></div>`;
   document.body.appendChild(o);
@@ -850,14 +882,23 @@ function importBox() {
 }
 function importPreview(txt) {
   txt = String(txt || '').trim();
-  const rs = txt.startsWith('{') ? parseForsaJSON(txt) : (r => r ? [r] : null)(parseForsaText(txt));
+  const rs = importPreview.keep || (txt.startsWith('{') ? parseForsaJSON(txt) : (r => r ? [r] : null)(parseForsaText(txt))); importPreview.keep = null;
   if (!$('imR')) importBox();
-  if (!rs || !rs.length || rs.every(r => !r.f.items.length && !r.miss.length)) { $('imR').innerHTML = '<div class="imr bad">دي مش فرصة. الزق الرسالة اللي اتبعتتلك من البرنامج زي ما هي، أو اختار الملف.</div>'; return; }
+  if (!rs || !rs.length || rs.every(r => !r.f.items.length && !r.miss.length)) { $('imR').innerHTML = '<div class="imr bad">مالقيتش ترانيم هنا. الزق الرسالة اللي اتبعتتلك زي ما هي، أو اكتب أسماء الترانيم كل واحدة في سطر، أو اختار الملف.</div>'; return; }
   const ok = rs.filter(r => r.f.items.length);
   const cnt = f => { const h = f.items.filter(x => x.t === 'h').length, v = f.items.length - h; return [h ? arD(h) + (h === 1 ? ' ترنيمة' : ' ترانيم') : '', v ? arD(v) + (v === 1 ? ' شاهد' : ' شواهد') : ''].filter(Boolean).join(' و'); };
+  const rowsHTML = r => '<div class="imrows">' + r.rows.map((w, j) => { const it = r.f.items[w.k];
+      const got = w.k < 0 ? '<span class="bad">مالقيتش</span>' : it.t === 'h' ? '<b>' + esc(H[it.n - 1].title) + '</b>' + (w.alts && w.alts.length > 1 ? ` <button class="imch" data-j="${j}">غيّر</button>` : '') : '<b>' + esc(refTxt(it)) + '</b>';
+      return `<div class="imrow"><div class="imsrc">${esc(w.src)}</div><div class="imgot">← ${got}</div><div class="imalts" id="ima${j}"></div></div>`; }).join('') + '</div>';
   $('imR').innerHTML = '<div class="imr">' + rs.map(r => `<b>${esc(planName(r.f))}</b><div>${esc(planDate(r.f.date))}${r.f.place ? ' · ' + esc(r.f.place) : ''}</div><div>لقيت: ${cnt(r.f) || '—'}</div>`
-    + (r.miss.length ? `<div class="bad">مالقيتش: ${r.miss.map(esc).join('، ')}</div>` : '')).join('<hr>')
+    + (r.rows ? rowsHTML(r) : (r.miss.length ? `<div class="bad">مالقيتش: ${r.miss.map(esc).join('، ')}</div>` : ''))).join('<hr>')
     + (ok.length ? `<div class="row"><button id="imOk">${ok.length > 1 ? 'ضيفهم لفرصي' : 'ضيفها لفرصي'}</button></div>` : '') + '</div>';
+  if (rs.length === 1 && rs[0].rows) document.querySelectorAll('#imR .imch').forEach(bt => bt.onclick = () => {
+    const r = rs[0], w = r.rows[+bt.dataset.j], box = $('ima' + bt.dataset.j);
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.innerHTML = w.alts.map(n => `<button class="imalt${r.f.items[w.k].n === n ? ' on' : ''}" data-n="${n}">${esc(H[n - 1].title)}<small>${esc(firstLine(n))}</small></button>`).join('');
+    box.querySelectorAll('.imalt').forEach(b2 => b2.onclick = () => { r.f.items[w.k] = Object.assign(hymnItem(+b2.dataset.n), { note: r.f.items[w.k].note || '' }); importPreview.keep = rs; importPreview(txt); });
+  });
   if ($('imOk')) $('imOk').onclick = () => {
     let first = null;
     ok.slice().reverse().forEach(r => { const nf = Object.assign({ id: planId() }, r.f, { from: 'phone' }); PLANS.unshift(nf); first = nf; });
@@ -1018,6 +1059,7 @@ if (APP && window.bp.on) window.bp.on('content', c => {
 });
 // "what's new" after an update: shown once per new version, never on a first install
 const WHATSNEW = {
+  '1.1.0': ['«فرصي»: لو معاك أسماء الترانيم بس، دوس «افتحها هنا» واكتبهم ورا بعض، كل ترنيمة في سطر (اسمها أو أي سطر منها). البرنامج يلاقيهم كلهم ويعملهم فرصة بالترتيب في ثانية، ولو ترنيمة مش هي دوس «غيّر».', 'حرف «ز» بقى مظبوط في الخط ومابيلزقش في الحرف اللي بعده.'],
   '1.0.22': ['البحث بقى أشطر: لو غلطت في حرف وانت بتكتب اسم الترنيمة، هيلاقيها برضه.', '«فرصي» بقت بتفتح على كل فرصك، وفوقها «افتحها هنا» و«+ فرصة جديدة».', 'لو حد بعتلك فرصة على الواتساب، افتح «فرصي» ودوس «افتحها هنا».', 'آخر شريحة في كل ترنيمة مكتوب عليها «Finish» صغيرة.'],
   '1.0.21': ['«فرصي»: تقدر تحضّر أكتر من فرصة هنا على الكمبيوتر. افتح أي ترنيمة أو آية ودوس «+ للفرصة»، واختار الفرصة أو اعمل واحدة جديدة باسمها وتاريخها، ورتّبها بسحب ≡.', 'في «النهارده» و«السجل» و«فرصي» و«المواضيع»: الأسهم ↑↓ بتمشي في القايمة و<bdi dir="ltr">Enter</bdi> بيفتح ويعرض، و← → بتقلّب الشرايح زي الأول.', 'الحروف في قايمة الترانيم بقت مترتبة أبجديًا (ا ب ت ث…).', '«الشكل والخط»: ٣ خطوط جديدة، وتقدر تضيف خط من جهازك.', 'رقم نسخة البرنامج بقى مكتوب فوق تحت اسم البرنامج.'],
   '1.0.17': ['الترانيم الجديدة بتشتغل لوحدها أول ما توصل، لو مفيش حاجة معروضة على الشاشة.', 'رسالة «اتعرضت هنا بس» (لما مفيش بروجكتور) بقت بتظهر مرة واحدة بس، وعلى الماك بتقولك الخطوات الصح.'],
