@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-## Brethren Sunday School Presenter - ترانيم مدارس الأحد — نسخة {V}
+## Brethren Sunday School Presenter - ترانيم مدارس الأحد — نسخة {VS}
 
 برنامج لعرض ترانيم مدارس الأحد والكتاب المقدس على البروجكتور.
 

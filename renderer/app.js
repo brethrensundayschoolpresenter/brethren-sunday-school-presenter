@@ -1039,6 +1039,7 @@ const WA = 'https://wa.me/201227120955';
 let APP_VER = '', DATA_VER = 0;
 (async () => {
   try { APP_VER = APP && window.bp.version ? await window.bp.version() : ''; } catch (e) {}
+  APP_VER = APP_VER.replace(/\.0$/, '');   // shown as 1.1, 1.2 … (the file version stays 1.1.0 for the updater)
   try { const c = APP && window.bp.contentInfo ? await window.bp.contentInfo() : null; DATA_VER = c ? c.version : 0; } catch (e) {}
   const v = $('appVer'); if (v && APP_VER) v.textContent = 'النسخة ' + APP_VER;
 })();
@@ -1116,7 +1117,7 @@ async function showNews() {
   if (!appItems.length && !newH.length && !notes.length) return;
   const title = appItems.length ? 'البرنامج اتحدّث' : newH.length ? (newH.length > 1 ? 'ترانيم جديدة اتضافت' : 'ترنيمة جديدة اتضافت') : 'الترانيم اتحدّثت';
   $('newsTitle').textContent = '✨ ' + title;
-  $('newsVer').textContent = (appItems.length ? 'النسخة ' + v : '') + (ci && ci.version > seenD ? (appItems.length ? ' · ' : '') + 'تحديث الترانيم ' + ci.version : '');
+  $('newsVer').textContent = (appItems.length ? 'النسخة ' + String(v).replace(/\.0$/, '') : '') + (ci && ci.version > seenD ? (appItems.length ? ' · ' : '') + 'تحديث الترانيم ' + ci.version : '');
   let html = '';
   if (newH.length) html += (appItems.length ? `<li class="nh-t">${newH.length > 1 ? 'ترانيم جديدة اتضافت' : 'ترنيمة جديدة اتضافت'}:</li>` : '') + newH.map(h => `<li class="nh"><a data-n="${h.num}">«${esc(h.title)}» <span>افتحها ‹</span></a></li>`).join('');
   html += notes.map(x => '<li>' + x + '</li>').join('');
