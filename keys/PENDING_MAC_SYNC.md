@@ -63,3 +63,4 @@ Status «pending» = keys only (the Wednesday Mac-sync task handles those). «pe
 | 2026-12-16 19:55 | DESKTOP 1.1 public (v1.1.0, shown «1.1»): free-text فرصة import + «ز» font. Mobile shell v179: popup «نسخة جديدة للكمبيوتر». Beta v97: guide inside فرصي. | repos/app + repos/site → Mac | synced 2026-12-16 19:56 |
 | 2026-12-17 15:20 | Keys manual publish +30 → 761 (shell v180) | site keys.js → Mac data/ + repos/ | synced 2026-12-17 15:21 |
 | 2026-12-17 15:27 | listen.js: removed 3 wrong links Wassim deleted in the sheet → 585 | site listen.js → Mac data/ + repos/ | synced 2026-12-17 15:28 |
+| 2026-12-18 01:25 | listen +1 «ابطال الايمان العظما» (Shady link) → 586 | site listen.js → Mac | synced 2026-12-18 01:26 |
