@@ -64,3 +64,4 @@ Status «pending» = keys only (the Wednesday Mac-sync task handles those). «pe
 | 2026-12-17 15:20 | Keys manual publish +30 → 761 (shell v180) | site keys.js → Mac data/ + repos/ | synced 2026-12-17 15:21 |
 | 2026-12-17 15:27 | listen.js: removed 3 wrong links Wassim deleted in the sheet → 585 | site listen.js → Mac data/ + repos/ | synced 2026-12-17 15:28 |
 | 2026-12-18 01:25 | listen +1 «ابطال الايمان العظما» (Shady link) → 586 | site listen.js → Mac | synced 2026-12-18 01:26 |
+| 2026-12-18 18:16 | data 89 (no popup): «لما افتح عيني و اشوف» brackets off verse 1 + «طول اليوم» | renderer/data hymns.js + content.json → Mac data/ (+ slide_fixes) | synced 2026-12-18 18:18 |

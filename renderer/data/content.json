@@ -1,8 +1,8 @@
 {
- "dataVersion": 88,
+ "dataVersion": 89,
  "minApp": "1.0.7",
  "files": {
-  "hymns.js": "9a7a1f8008ec0694d215808ea657c9765848a4b244510e6d970104ac8fe74d6b",
+  "hymns.js": "5532801dd39ad9b8d4e4688ba386988d9cd779921b5a9a510709e273853752ea",
   "topics.js": "c26ec0da4feb3c4fb08f6e0b305696e3f5f78cb2ba26796c7081390154c87054",
   "stories.js": "207f82a1220b57b0b1fcce76c88de072b7e97710684e83333ff7c9a2a10a3013"
  },
