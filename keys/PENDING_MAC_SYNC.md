@@ -66,3 +66,4 @@ Status «pending» = keys only (the Wednesday Mac-sync task handles those). «pe
 | 2026-12-18 01:25 | listen +1 «ابطال الايمان العظما» (Shady link) → 586 | site listen.js → Mac | synced 2026-12-18 01:26 |
 | 2026-12-18 18:16 | data 89 (no popup): «لما افتح عيني و اشوف» brackets off verse 1 + «طول اليوم» | renderer/data hymns.js + content.json → Mac data/ (+ slide_fixes) | synced 2026-12-18 18:18 |
 | 2026-12-19 18:20 | listen +1 «في سفر اشعياء» (Shady link) → 587 | site listen.js → Mac | synced 2026-12-19 18:21 |
+| 2026-12-23 | keys.js published (+0 ~1 -0), site commit 21b1ed8 | pending |
