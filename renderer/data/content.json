@@ -1,12 +1,14 @@
 {
- "dataVersion": 89,
+ "dataVersion": 90,
  "minApp": "1.0.7",
  "files": {
-  "hymns.js": "5532801dd39ad9b8d4e4688ba386988d9cd779921b5a9a510709e273853752ea",
-  "topics.js": "c26ec0da4feb3c4fb08f6e0b305696e3f5f78cb2ba26796c7081390154c87054",
-  "stories.js": "207f82a1220b57b0b1fcce76c88de072b7e97710684e83333ff7c9a2a10a3013"
+  "hymns.js": "8b4caf2cc6e9471d2157fc2e1f717316e7ca06acf896ccce8612aff46a5d6b23",
+  "topics.js": "a250fde4215c6c4a8be480df326a69b9331a9b03c3b1f80825d38558cddf373e",
+  "stories.js": "6e8161b40662ead66a6f73cfa267641c3f1402d5af84d01ce925f41a02d97669"
  },
- "notes": [],
+ "notes": [
+  "ترنيمة جديدة: «السلام للأرض»."
+ ],
  "history": {
   "7": [
    "ترنيمة جديدة: «ماكنتش أتخيل»."
