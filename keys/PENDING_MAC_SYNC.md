@@ -70,3 +70,4 @@ Status «pending» = keys only (the Wednesday Mac-sync task handles those). «pe
 | 2026-12-24 16:10 | data 90: NEW hymn 987 «السلام للأرض» (popup) + listen 987 (Shady link) → 588 | renderer/data (hymns, topics, stories, topics_per_hymn, content) + site listen.js → Mac data/ + repos/ + hymns.json | synced 2026-12-24 16:16 (Mac v131) |
 | 2026-12-25 | data 91: new hymn «الله نفسه بيك يهتم» → Mac data/ + repos/ + hymns.json | synced 2026-12-25 16:47 (Mac v132) |
 | 2026-12-25 | data 92: text fixes «ياعصفور», «لما بأرتل», «قلب نضيف» → Mac data/ + repos/ + hymns.json + slide_fixes | synced 2026-12-25 17:24 (Mac v134) |
+| 2026-12-25 | data 93: قلبى/ربى → قلبي/ربي (108 hymns) → Mac data/ + repos/ (+ hymns.json) | pending |
