@@ -1,14 +1,12 @@
 {
- "dataVersion": 94,
+ "dataVersion": 95,
  "minApp": "1.0.7",
  "files": {
-  "hymns.js": "4d6e8e2a3c6676f2f72aacdb14eedfde58fa0719332306e2c882f7fe63ec58d5",
+  "hymns.js": "6464e011fbea9f75ef18e554ff14a67531af4dc16399fb4ebaa898fdfacf0a12",
   "topics.js": "afb144e08e058e24a5936b66859637538ebc6c6ff472b2405028ba8644d7beca",
   "stories.js": "35331d81cbcf560fafe3b99d8467d1967d09125607c7cc3a25da4a7d330b204d"
  },
- "notes": [
-  "ترنيمة جديدة: «فكرة إني أشوف الله»."
- ],
+ "notes": [],
  "history": {
   "7": [
    "ترنيمة جديدة: «ماكنتش أتخيل»."
