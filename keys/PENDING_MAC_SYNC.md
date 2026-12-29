@@ -73,3 +73,4 @@ Status «pending» = keys only (the Wednesday Mac-sync task handles those). «pe
 | 2026-12-25 | data 93: قلبى/ربى/ياربى → ي in lines (345 words, 111 hymns, titles untouched) → Mac data/ + repos/ + hymns.json + slide_fixes; HANDOFF lines: data 93 + LESSON: check_content/publish print REFUSED but exit 0, so never chain them with && into commit/push — read the output first (25 Dec a refused publish still pushed the desktop hymns.js + beta DATA_VERSION; harmless because content.json stayed 92, fixed by publishing properly) | synced 2026-12-26 16:06 (Mac v135) |
 | 2026-12-26 | data 94: new hymn «فكرة إني أشوف الله» → Mac data/ + repos/ + hymns.json | synced 2026-12-26 16:06 (Mac v136) |
 | 2026-12-27 | data 96: new hymn «يا يسوع أنا باسمع كلامك» + audio + Keys sheet row | synced 2026-12-27 14:22 (Mac v138) |
+| 2026-12-29 | data 97: new hymn «في الميلاد» → Mac data/ + repos/ + hymns.json | pending |

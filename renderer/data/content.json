@@ -1,13 +1,13 @@
 {
- "dataVersion": 96,
+ "dataVersion": 97,
  "minApp": "1.0.7",
  "files": {
-  "hymns.js": "eecbeb5d9d86802513d3d0b31ac736d5aa2beb2a459bf9b3fa80e1ca5c644c1d",
-  "topics.js": "77cc4b3bec47ad82db0728200a67bf1e48a524d5e53d206dc3ea5a277faccc9d",
-  "stories.js": "290e443cd5820c3c73882a960d9775c0ad692636a9515af7b290781e4acdae30"
+  "hymns.js": "211b26a5c7ec8113d05dcc7510135f7955e125345c224f043ff97cfaef0a9eea",
+  "topics.js": "431fc010aac4c3471e257bd5dca6f80959dc970a1858805e9b7b7fc583817e1c",
+  "stories.js": "c93e9889c1b6be862d77673c02235d12dfd1abf8d1c681982ee579d38d33059b"
  },
  "notes": [
-  "ترنيمة جديدة: «يا يسوع أنا باسمع كلامك»."
+  "ترنيمة جديدة: «في الميلاد»."
  ],
  "history": {
   "7": [
