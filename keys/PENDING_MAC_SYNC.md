@@ -74,3 +74,4 @@ Status «pending» = keys only (the Wednesday Mac-sync task handles those). «pe
 | 2026-12-26 | data 94: new hymn «فكرة إني أشوف الله» → Mac data/ + repos/ + hymns.json | synced 2026-12-26 16:06 (Mac v136) |
 | 2026-12-27 | data 96: new hymn «يا يسوع أنا باسمع كلامك» + audio + Keys sheet row | synced 2026-12-27 14:22 (Mac v138) |
 | 2026-12-29 | data 97: new hymn «في الميلاد» → Mac data/ + repos/ + hymns.json | synced 2026-12-29 12:11 (Mac v139) |
+| 2026-12-30 | keys.js published (+5 ~0 -0), site commit a7599d1 | pending |
